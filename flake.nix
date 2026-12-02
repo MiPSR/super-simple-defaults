@@ -28,7 +28,7 @@
         # with cargoHash); it handles Rune's git workspace crates plus the same
         # crate version from crates.io. Update the hash after a Rune bump; the
         # mismatch error prints the expected one.
-        cargoHash = "sha256-phvv0ItGkKHXL0KmbO03AbkwNXQKjZjETOTyDwfPObg=";
+        cargoHash = "sha256-lr3V6P5U35WMfuiaTjUxBlTNEKXzjKea0HtftJILSOM=";
         nativeBuildInputs = [ pkgs.pkg-config pkgs.makeWrapper pkgs.desktop-file-utils ];
         buildInputs = libs;
         doCheck = true;

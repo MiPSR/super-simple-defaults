@@ -1575,6 +1575,8 @@ fn main() {
     rune::set_app_id("io.github.MiPSR.SuperSimpleDefaults");
     rune::run(AppSpec::<State> {
         min_size: Some((640.0, 520.0)),
+        // The system's own default faces, not a font this app ships.
+        families: ("sans-serif", "monospace"),
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
@@ -1796,8 +1798,10 @@ mod tests {
 
     #[test]
     fn success_labels_revert_only_after_a_second_and_an_interaction() {
-        let mut state = State::default();
-        state.feedback = Some((Slot::Apply, Instant::now()));
+        let mut state = State {
+            feedback: Some((Slot::Apply, Instant::now())),
+            ..State::default()
+        };
         interact(&mut state);
         assert!(
             state.feedback.is_some(),
@@ -1843,7 +1847,7 @@ mod tests {
 
     #[test]
     fn external_file_edits_are_detected() {
-        let (_tmp, mut state) = fixture();
+        let (_tmp, state) = fixture();
         assert!(!external_changes(&state));
         let paths = state.data.as_ref().unwrap().snapshot.paths.clone();
         std::fs::write(

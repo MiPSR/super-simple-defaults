@@ -1,7 +1,7 @@
 # Rune limitations
 
 This app is built with [Rune](https://github.com/anomalyco/rune) at revision
-`eb5ae6c9f77b1a0051d8e1e5ee936ebea086bb90`. The framework works well for
+`34f4a980b090f56fb9e5b575512651c783990210`. The framework works well for
 everything the interface needs; a few things behave differently from the
 previous iced build, either because Rune has no hook for them yet or because
 they were redesigned on purpose. Each is reproduced only by what Rune can do
@@ -45,17 +45,19 @@ live-value hooks that cannot change state (`El::on_scroll_offset`), so
 scrolling the list alone does not clear a success label. Clicking or typing
 anything does.
 
-## Nix vendoring needs `fetchCargoVendor`
+## Nix vendoring uses `fetchCargoVendor`
 
-The dependency graph contains `tiny-skia-path 0.11.4` twice — once from
-crates.io (via `sctk-adwaita` → `tiny-skia`) and once from Rune's git checkout
-(Rune vendors its own patched copy). `cargo vendor` (and therefore nixpkgs'
-`importCargoLock`) refuses this duplicate; patching `tiny-skia-path` to Rune's
-copy instead breaks `tiny-skia` and `usvg`, which match exhaustively on the
-added `ConicTo` variant. `buildRustPackage`'s newer `fetchCargoVendor` handles
-it, so the flake pins dependencies with `cargoHash` instead of
-`cargoLock.outputHashes`. Bumping Rune requires updating that hash (`nix build`
-prints the expected one).
+`buildRustPackage`'s `fetchCargoVendor` resolves Rune's git workspace crates
+alongside the crates.io crates in one graph, so the flake pins dependencies with
+`cargoHash` instead of `cargoLock.outputHashes`. Through revision `eb5ae6c9` the
+graph also carried `tiny-skia-path 0.11.4` twice — once from crates.io (via
+`sctk-adwaita` → `tiny-skia`) and once from Rune's git checkout (Rune vendors
+its own patched copy). `cargo vendor` (and therefore nixpkgs'
+`importCargoLock`) refused that duplicate; patching `tiny-skia-path` to Rune's
+copy instead broke `tiny-skia` and `usvg`, which match exhaustively on the
+added `ConicTo` variant. Rune now names its patched copy `rune-tiny-skia-path`,
+so the two no longer collide. Bumping Rune requires updating that hash
+(`nix build` prints the expected one).
 
 ## Debug-only Rune chrome
 
